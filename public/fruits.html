@@ -1,0 +1,155 @@
+<!doctype html>
+<html lang="en">
+  <meta charset="utf-8" /><meta
+    name="viewport"
+    content="width=device-width,initial-scale=1"
+  /><title>A taste of Ecuador | Rovalino Guevara</title
+  ><meta
+    name="description"
+    content="Tell me what you’d like to try and where you live. I’ll check what’s in season and whether we can get it to you."
+  /><link rel="canonical" href="https://rovalinoguevara.com/fruits" />
+  <link rel="stylesheet" href="/farm/guide.css" /><style>
+    :root {
+      --a: #982d4a;
+    }
+  </style>
+  <header><a href="/">Rovalino Guevara</a><small>Ecuador</small></header>
+  <main>
+    <section class="hero">
+      <img alt="Fresh pitahaya in harvest crates" src="/farm/fruits.webp" />
+      <div>
+        <small>Fruit delivery</small>
+        <h1>Which fruit caught your eye?</h1>
+        <p>
+          Tell me what you’d like to try and where you live. I’ll check what’s
+          in season and whether we can get it to you.
+        </p>
+        <a class="button" href="#reply">Check delivery ↓</a>
+      </div>
+    </section>
+    <section class="body">
+      <div>
+        <h2>Before we pack a box</h2>
+        <article>
+          <b>01</b>
+          <div>
+            <h3>What’s in season?</h3>
+            <p>
+              Fruit ripens on its own schedule. Your list tells me what to look
+              for at harvest time. I’ll check with you before suggesting a
+              substitute.
+            </p>
+          </div>
+        </article>
+        <article>
+          <b>02</b>
+          <div>
+            <h3>Can it travel?</h3>
+            <p>
+              The fruit and destination both matter. I’ll check the route,
+              shipping restrictions and how the fruit would hold up on the way.
+            </p>
+          </div>
+        </article>
+        <article>
+          <b>03</b>
+          <div>
+            <h3>What will it cost?</h3>
+            <p>
+              Ask for the fruit, box size, shipping cost and delivery window
+              together. Sending this message is just an inquiry.
+            </p>
+          </div>
+        </article>
+      </div>
+      <form id="reply">
+        <h2>Choose your fruit</h2>
+        <p>Choose one or more. I’ll use your list to check availability.</p>
+        <div class="options">
+          <label
+            ><input type="checkbox" name="choice" value="Pitahaya" /><span
+              >Pitahaya</span
+            ></label
+          ><label
+            ><input type="checkbox" name="choice" value="Avocado" /><span
+              >Avocado</span
+            ></label
+          ><label
+            ><input type="checkbox" name="choice" value="Papaya" /><span
+              >Papaya</span
+            ></label
+          ><label
+            ><input type="checkbox" name="choice" value="Oranges" /><span
+              >Oranges</span
+            ></label
+          ><label
+            ><input type="checkbox" name="choice" value="Guanábana" /><span
+              >Guanábana</span
+            ></label
+          ><label
+            ><input type="checkbox" name="choice" value="Surprise me" /><span
+              >Surprise me</span
+            ></label
+          >
+        </div>
+        <label for="place">City and country</label
+        ><input
+          id="place"
+          maxlength="180"
+          required
+          placeholder="e.g. Austin, USA"
+        /><button>Prepare my message →</button>
+        <p id="note" role="status">
+          You’ll review your message before sending it on Instagram.
+        </p>
+        <div hidden id="result">
+          <textarea aria-label="Your Instagram message" rows="6"></textarea
+          ><a class="button" href="https://ig.me/m/maxalloveryourface"
+            >Open Instagram ↗</a
+          >
+        </div>
+      </form>
+    </section>
+  </main>
+  <footer>
+    <a href="https://www.instagram.com/maxalloveryourface/"
+      >@maxalloveryourface</a
+    ><a href="https://rovalinoguevara.com/fruits">rovalinoguevara.com/fruits</a>
+  </footer>
+  <script>
+    const f = document.querySelector("form"),
+      out = f.querySelector("textarea"),
+      result = document.getElementById("result"),
+      note = document.getElementById("note");
+    f.oninput = (e) => {
+      if (e.target !== out) {
+        result.hidden = true;
+        note.textContent = "Your answers stay on this device.";
+      }
+    };
+    f.onsubmit = async (e) => {
+      e.preventDefault();
+      const choices = new FormData(f).getAll("choice"),
+        where = f.querySelector("#place").value.trim();
+      if (!choices.length || !where) {
+        note.textContent = "Choose an option and fill in the field above.";
+        return;
+      }
+      out.value =
+        "Hi Max! I\u2019m interested in {pick}. Can you check delivery to {where} and let me know the price and timing?"
+          .replace("{pick}", () => choices.join(", ").toLowerCase())
+          .replace("{where}", () => where);
+      result.hidden = false;
+      try {
+        await navigator.clipboard.writeText(out.value);
+        note.textContent =
+          "Copied! Paste this in your Instagram chat with Max.";
+      } catch {
+        out.select();
+        note.textContent =
+          "Copy this message and paste it in your Instagram chat with Max.";
+      }
+      result.scrollIntoView({ block: "nearest" });
+    };
+  </script>
+</html>

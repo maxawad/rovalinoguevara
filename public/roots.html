@@ -1,0 +1,151 @@
+<!doctype html>
+<html lang="en">
+  <meta charset="utf-8" /><meta
+    name="viewport"
+    content="width=device-width,initial-scale=1"
+  /><title>Roots in Ecuador | Rovalino Guevara</title
+  ><meta
+    name="description"
+    content="If you work remotely and want a family farm, start by deciding what you’ll do yourself and what a local grower would manage."
+  /><link rel="canonical" href="https://rovalinoguevara.com/roots" />
+  <link rel="stylesheet" href="/farm/guide.css" /><style>
+    :root {
+      --a: #90461e;
+    }
+  </style>
+  <header><a href="/">Rovalino Guevara</a><small>Ecuador</small></header>
+  <main>
+    <section class="hero">
+      <img
+        alt="Family gathering citrus in Ecuador"
+        src="/farm/self-sustaining.webp"
+      />
+      <div>
+        <small>For engineers</small>
+        <h1>What will you build beyond code?</h1>
+        <p>
+          If you work remotely and want a family farm, start by deciding what
+          you’ll do yourself and what a local grower would manage.
+        </p>
+        <a class="button" href="#reply">Map out your role ↓</a>
+      </div>
+    </section>
+    <section class="body">
+      <div>
+        <h2>A first visit with a purpose</h2>
+        <article>
+          <b>01</b>
+          <div>
+            <h3>Walk the site with a grower</h3>
+            <p>
+              Ask where water comes from in the driest month, which trees
+              already produce and how someone gets the harvest to market. If
+              you’ll work there, test the internet and power during a normal
+              workday.
+            </p>
+          </div>
+        </article>
+        <article>
+          <b>02</b>
+          <div>
+            <h3>Write a one-page operating plan</h3>
+            <p>
+              List weekly jobs, who handles emergencies and which repairs need
+              your approval. Decide how you’ll review expenses and harvest
+              updates from home.
+            </p>
+          </div>
+        </article>
+        <article>
+          <b>03</b>
+          <div>
+            <h3>Price a full year</h3>
+            <p>
+              Separate the land price from recurring costs like labor, water,
+              tools, transport and upkeep. Check ownership records and access
+              rights with a local professional before committing.
+            </p>
+          </div>
+        </article>
+      </div>
+      <form id="reply">
+        <h2>How would you run it?</h2>
+        <p>Choose the arrangement you’d like to explore first.</p>
+        <div class="options">
+          <label
+            ><input type="radio" name="choice" value="Live on the farm" /><span
+              >Live on the farm</span
+            ></label
+          ><label
+            ><input type="radio" name="choice" value="Visit seasonally" /><span
+              >Visit seasonally</span
+            ></label
+          ><label
+            ><input
+              type="radio"
+              name="choice"
+              value="Work with a local grower"
+            /><span>Work with a local grower</span></label
+          >
+        </div>
+        <label for="place">Your first question</label
+        ><input
+          id="place"
+          maxlength="180"
+          required
+          placeholder="e.g. What would local management cost?"
+        /><button>Prepare my message →</button>
+        <p id="note" role="status">
+          You’ll review your message before sending it on Instagram.
+        </p>
+        <div hidden id="result">
+          <textarea aria-label="Your Instagram message" rows="6"></textarea
+          ><a class="button" href="https://ig.me/m/maxalloveryourface"
+            >Open Instagram ↗</a
+          >
+        </div>
+      </form>
+    </section>
+  </main>
+  <footer>
+    <a href="https://www.instagram.com/maxalloveryourface/"
+      >@maxalloveryourface</a
+    ><a href="https://rovalinoguevara.com/roots">rovalinoguevara.com/roots</a>
+  </footer>
+  <script>
+    const f = document.querySelector("form"),
+      out = f.querySelector("textarea"),
+      result = document.getElementById("result"),
+      note = document.getElementById("note");
+    f.oninput = (e) => {
+      if (e.target !== out) {
+        result.hidden = true;
+        note.textContent = "Your answers stay on this device.";
+      }
+    };
+    f.onsubmit = async (e) => {
+      e.preventDefault();
+      const choices = new FormData(f).getAll("choice"),
+        where = f.querySelector("#place").value.trim();
+      if (!choices.length || !where) {
+        note.textContent = "Choose an option and fill in the field above.";
+        return;
+      }
+      out.value =
+        "Hey Max, I came from ROOTS. My plan is to {pick}. My first question is {where}"
+          .replace("{pick}", () => choices.join(", ").toLowerCase())
+          .replace("{where}", () => where);
+      result.hidden = false;
+      try {
+        await navigator.clipboard.writeText(out.value);
+        note.textContent =
+          "Copied! Paste this in your Instagram chat with Max.";
+      } catch {
+        out.select();
+        note.textContent =
+          "Copy this message and paste it in your Instagram chat with Max.";
+      }
+      result.scrollIntoView({ block: "nearest" });
+    };
+  </script>
+</html>

@@ -1,0 +1,159 @@
+<!doctype html>
+<html lang="en">
+  <meta charset="utf-8" /><meta
+    name="viewport"
+    content="width=device-width,initial-scale=1"
+  /><title>A family orchard | Rovalino Guevara</title
+  ><meta
+    name="description"
+    content="A self-sustaining farm starts with the food your family eats, the water available in the dry season and someone to care for the trees."
+  /><link rel="canonical" href="https://rovalinoguevara.com/self-sustaining" />
+  <link rel="stylesheet" href="/farm/guide.css" /><style>
+    :root {
+      --a: #415530;
+    }
+  </style>
+  <header><a href="/">Rovalino Guevara</a><small>Ecuador</small></header>
+  <main>
+    <section class="hero">
+      <img alt="Picking oranges in the family orchard" src="/farm/grove.webp" />
+      <div>
+        <small>Farm ownership</small>
+        <h1>What would you grow first?</h1>
+        <p>
+          A self-sustaining farm starts with the food your family eats, the
+          water available in the dry season and someone to care for the trees.
+        </p>
+        <a class="button" href="#reply">Plan your farm ↓</a>
+      </div>
+    </section>
+    <section class="body">
+      <div>
+        <h2>A year in the orchard</h2>
+        <article>
+          <b>01</b>
+          <div>
+            <h3>Start with a week of meals</h3>
+            <p>
+              Write down what your household eats in a typical week. Pick two
+              staples and a fruit. Check the site’s climate, soil and water
+              supply before choosing varieties.
+            </p>
+          </div>
+        </article>
+        <article>
+          <b>02</b>
+          <div>
+            <h3>Put scraps to work</h3>
+            <p>
+              Compost fruit peels with dry leaves and return finished compost to
+              the soil. Mulch helps retain moisture. Plan for irrigation and any
+              nutrients the soil still needs.
+            </p>
+          </div>
+        </article>
+        <article>
+          <b>03</b>
+          <div>
+            <h3>Plan for the months away</h3>
+            <p>
+              Name the person responsible for watering, pruning and harvesting.
+              Agree on pay, backup coverage and who gets the harvest. Even a
+              productive orchard takes regular work.
+            </p>
+          </div>
+        </article>
+      </div>
+      <form id="reply">
+        <h2>Start with your table</h2>
+        <p>Pick the foods you’d most like to grow in Ecuador.</p>
+        <div class="options">
+          <label
+            ><input type="checkbox" name="choice" value="Citrus" /><span
+              >Citrus</span
+            ></label
+          ><label
+            ><input type="checkbox" name="choice" value="Avocados" /><span
+              >Avocados</span
+            ></label
+          ><label
+            ><input type="checkbox" name="choice" value="Plantains" /><span
+              >Plantains</span
+            ></label
+          ><label
+            ><input type="checkbox" name="choice" value="Papayas" /><span
+              >Papayas</span
+            ></label
+          ><label
+            ><input type="checkbox" name="choice" value="Cacao" /><span
+              >Cacao</span
+            ></label
+          ><label
+            ><input type="checkbox" name="choice" value="Vegetables" /><span
+              >Vegetables</span
+            ></label
+          >
+        </div>
+        <label for="place">How often could you visit?</label
+        ><input
+          id="place"
+          maxlength="180"
+          required
+          placeholder="e.g. Two months each year"
+        /><button>Prepare my message →</button>
+        <p id="note" role="status">
+          You’ll review your message before sending it on Instagram.
+        </p>
+        <div hidden id="result">
+          <textarea aria-label="Your Instagram message" rows="6"></textarea
+          ><a class="button" href="https://ig.me/m/maxalloveryourface"
+            >Open Instagram ↗</a
+          >
+        </div>
+      </form>
+    </section>
+  </main>
+  <footer>
+    <a href="https://www.instagram.com/maxalloveryourface/"
+      >@maxalloveryourface</a
+    ><a href="https://rovalinoguevara.com/self-sustaining"
+      >rovalinoguevara.com/self-sustaining</a
+    >
+  </footer>
+  <script>
+    const f = document.querySelector("form"),
+      out = f.querySelector("textarea"),
+      result = document.getElementById("result"),
+      note = document.getElementById("note");
+    f.oninput = (e) => {
+      if (e.target !== out) {
+        result.hidden = true;
+        note.textContent = "Your answers stay on this device.";
+      }
+    };
+    f.onsubmit = async (e) => {
+      e.preventDefault();
+      const choices = new FormData(f).getAll("choice"),
+        where = f.querySelector("#place").value.trim();
+      if (!choices.length || !where) {
+        note.textContent = "Choose an option and fill in the field above.";
+        return;
+      }
+      out.value =
+        "Hi Max! I\u2019d love to explore a self-sustaining farm in Ecuador. I\u2019d grow {pick}. My availability is {where}. Can we talk about land, water and local care?"
+          .replace("{pick}", () => choices.join(", ").toLowerCase())
+          .replace("{where}", () => where);
+      result.hidden = false;
+      try {
+        await navigator.clipboard.writeText(out.value);
+        note.textContent =
+          "Copied! Paste this in your Instagram chat with Max.";
+      } catch {
+        out.select();
+        note.textContent =
+          "Copy this message and paste it in your Instagram chat with Max.";
+      }
+      result.scrollIntoView({ block: "nearest" });
+    };
+  </script>
+</html>
