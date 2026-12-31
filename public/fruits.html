@@ -57,12 +57,12 @@
             <h3>What will it cost?</h3>
             <p>
               Ask for the fruit, box size, shipping cost and delivery window
-              together. Sending this message is just an inquiry.
+              together. We’ll confirm the details by email before you decide.
             </p>
           </div>
         </article>
       </div>
-      <form id="reply">
+      <form id="reply" method="post">
         <h2>Choose your fruit</h2>
         <p>Choose one or more. I’ll use your list to check availability.</p>
         <div class="options">
@@ -92,64 +92,97 @@
             ></label
           >
         </div>
-        <label for="place">City and country</label
-        ><input
-          id="place"
-          maxlength="180"
-          required
-          placeholder="e.g. Austin, USA"
-        /><button>Prepare my message →</button>
-        <p id="note" role="status">
-          You’ll review your message before sending it on Instagram.
-        </p>
-        <div hidden id="result">
-          <textarea aria-label="Your Instagram message" rows="6"></textarea
-          ><a class="button" href="https://ig.me/m/maxalloveryourface"
-            >Open Instagram ↗</a
-          >
-        </div>
+        <!-- intake -->
+        <label class="field"
+          >City and country<input
+            name="city"
+            autocomplete="address-level2"
+            placeholder="Austin, USA"
+            maxlength="90"
+            required /></label
+        ><label class="field"
+          >Name<input name="name" autocomplete="name" required maxlength="70"
+        /></label>
+        <label class="field"
+          >Email<input
+            type="email"
+            name="email"
+            autocomplete="email"
+            required
+            maxlength="150"
+        /></label>
+        <input
+          name="website"
+          class="trap"
+          tabindex="-1"
+          autocomplete="off"
+          aria-hidden="true"
+        />
+        <small
+          >Our family team will use your information to reply by email. There’s
+          no payment or commitment.</small
+        >
+        <button>Request delivery details</button>
+        <p id="note" role="alert"></p>
       </form>
     </section>
   </main>
   <footer>
-    <a href="https://www.instagram.com/maxalloveryourface/"
+    <a href="/">Rovalino Guevara</a
+    ><a href="https://www.instagram.com/maxalloveryourface/"
       >@maxalloveryourface</a
-    ><a href="https://rovalinoguevara.com/fruits">rovalinoguevara.com/fruits</a>
+    >
   </footer>
   <script>
-    const f = document.querySelector("form"),
-      out = f.querySelector("textarea"),
-      result = document.getElementById("result"),
+    const form = document.querySelector("form"),
+      button = form.querySelector("button"),
       note = document.getElementById("note");
-    f.oninput = (e) => {
-      if (e.target !== out) {
-        result.hidden = true;
-        note.textContent = "Your answers stay on this device.";
-      }
-    };
-    f.onsubmit = async (e) => {
-      e.preventDefault();
-      const choices = new FormData(f).getAll("choice"),
-        where = f.querySelector("#place").value.trim();
-      if (!choices.length || !where) {
-        note.textContent = "Choose an option and fill in the field above.";
+    form.onsubmit = async (event) => {
+      event.preventDefault();
+      const input = new FormData(form),
+        data = Object.fromEntries(input);
+      data.choice = input.getAll("choice");
+      if (!data.choice.length) {
+        note.textContent = "Choose at least one option above.";
         return;
       }
-      out.value =
-        "Hi Max! I\u2019m interested in {pick}. Can you check delivery to {where} and let me know the price and timing?"
-          .replace("{pick}", () => choices.join(", ").toLowerCase())
-          .replace("{where}", () => where);
-      result.hidden = false;
-      try {
-        await navigator.clipboard.writeText(out.value);
-        note.textContent =
-          "Copied! Paste this in your Instagram chat with Max.";
-      } catch {
-        out.select();
-        note.textContent =
-          "Copy this message and paste it in your Instagram chat with Max.";
+      if (
+        !data.city.trim() ||
+        !data.name.trim() ||
+        ("extra" in data && !data.extra.trim())
+      ) {
+        note.textContent = "Please complete all fields.";
+        return;
       }
-      result.scrollIntoView({ block: "nearest" });
+      const label = button.textContent;
+      button.disabled = true;
+      button.textContent = "Sending…";
+      note.textContent = "";
+      try {
+        const response = await fetch("https://perico.click/farm/fruits", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify(data),
+          signal: AbortSignal.timeout(18000),
+        });
+        if (!response.ok) throw Error(String(response.status));
+        const result = await response.json();
+        if (!result.reference) throw Error("Unavailable");
+        form.innerHTML =
+          '<h2 tabindex="-1">Request received</h2><p>Thank you! Our team will follow up by email.</p><strong></strong>';
+        form.querySelector("strong").textContent =
+          "Reference " + result.reference;
+        form.querySelector("h2").focus();
+      } catch (e) {
+        note.textContent =
+          e.message === "429"
+            ? "Please wait a few minutes before trying again."
+            : e.message === "400"
+              ? "Check your email and answers, then try again."
+              : "We couldn’t confirm your request. Please try again.";
+        button.disabled = false;
+        button.textContent = label;
+      }
     };
   </script>
 </html>
